@@ -1,0 +1,24 @@
+const express = require('express');
+const axios = require('axios');
+const cheerio = require('cheerio');
+const app = express();
+
+app.get('/get-span-data', async (req, res) => {
+    try {
+        // 1. Download the target website's HTML
+        const { data } = await axios.get('https://randomwordgenerator.com/motivational-quote.php');
+        
+        // 2. Load it into Cheerio (serverside jQuery)
+        const $ = cheerio.load(data);
+        
+        // 3. Target the specific span class or ID
+        const spanText = $('support-sentence').text();
+        
+        // 4. Send the clean data to your website
+        res.send({ text: spanText });
+    } catch (error) {
+        res.status(500).send('Error fetching data');
+    }
+});
+
+app.listen(3000);
